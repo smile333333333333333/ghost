@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Abandoned House Investigator</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    background:#101010;
+    color:#eee;
+    font-family:Arial,sans-serif;
+}
+
+button{
+    background:#416b48;
+    color:white;
+    border:0;
+    border-radius:7px;
+    padding:11px 16px;
+    margin:4px;
+    font-size:15px;
+    cursor:pointer;
+}
+
+button:hover{background:#568d5e}
+
+button.red{background:#863d3d}
+
+button.blue{background:#3b679b}
+
+input,textarea,select{
+    background:#222;
+    color:white;
+    border:1px solid #555;
+    border-radius:5px;
+    padding:9px;
+}
+
+textarea{
+    width:100%;
+    min-height:120px;
+    resize:vertical;
+}
+
+/* TOP */
+
+header{
+    height:60px;
+    background:#1c1c1c;
+    border-bottom:2px solid #333;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 18px;
+}
+
+.money{
+    color:#ffe16b;
+    font-weight:bold;
+}
+
+/* SCREENS */
+
+.screen{
+    display:none;
+    min-height:calc(100vh - 60px);
+    padding:25px;
+}
+
+#explore{
+    display:block;
+    background:#172119;
+    text-align:center;
+}
+
+/* HOUSE */
+
+#house{
+    position:relative;
+    width:min(950px,95vw);
+    height:500px;
+    margin:20px auto;
+    overflow:hidden;
+    border:4px solid #333;
+    border-radius:8px;
+    background:
+        linear-gradient(
+            #252525 0%,
+            #252525 60%,
+            #17110e 61%,
+            #17110e 100%
+        );
+}
+
+/* WINDOW */
+
+.window{
+    position:absolute;
+    left:12%;
+    top:15%;
+    width:180px;
+    height:150px;
+    background:#111;
+    border:12px solid #38291e;
+}
+
+.window:before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:0;
+    bottom:0;
+    width:8px;
+    background:#38291e;
+    transform:translateX(-50%);
+}
+
+.window:after{
+    content:"";
+    position:absolute;
+    top:50%;
+    left:0;
+    right:0;
+    height:8px;
+    background:#38291e;
+    transform:translateY(-50%);
+}
+
+/* DOOR */
+
+.door{
+    position:absolute;
+    right:12%;
+    bottom:0;
+    width:130px;
+    height:300px;
+    background:#4a3323;
+    border:10px solid #251a13;
+}
+
+.doorKnob{
+    position:absolute;
+    right:18px;
+    top:50%;
+    width:13px;
+    height:13px;
+    border-radius:50%;
+    background:#c8a65a;
+}
+
+/* TABLE */
+
+.table{
+    position:absolute;
+    left:42%;
+    bottom:18%;
+    width:210px;
+    height:80px;
+    background:#4d3423;
+}
+
+.table:after{
+    content:"";
+    position:absolute;
+    left:15px;
+    right:15px;
+    top:70px;
+    height:100px;
+    background:
+        linear-gradient(
+            90deg,
+            #3c281b 20%,
+            transparent 20%,
+            transparent 80%,
+            #3c281b 80%
+        );
+}
+
+/* CLUE */
+
+.clue{
+    position:absolute;
+    font-size:55px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.clue:hover{
+    transform:scale(1.15);
+}
+
+#clue1{
+    left:17%;
+    top:63%;
+}
+
+#clue2{
+    left:47%;
+    top:32%;
+}
+
+#clue3{
+    right:17%;
+    top:58%;
+}
+
+#clue4{
+    left:66%;
+    top:22%;
+}
+
+#clue5{
+    left:30%;
+    top:28%;
+}
+
+/* CONTROLS */
+
+#exploreControls{
+    max-width:950px;
+    margin:auto;
+}
+
+#message{
+    min-height:25px;
+    color:#8ee998;
+}
+
+/* EVIDENCE */
+
+#evidence{
+    background:#171717;
+}
+
+.evidenceGrid{
+    display:flex;
+    flex-wrap:wrap;
+    gap:15px;
+}
+
+.evidenceCard{
+    width:280px;
+    background:#282828;
+    border-radius:9px;
+    padding:12px;
+}
+
+.evidencePicture{
+    height:170px;
+    background:#263b2a;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:90px;
+    border-radius:6px;
+}
+
+/* DRAWING */
+
+#drawing{
+    background:#161616;
+}
+
+.drawingLayout{
+    max-width:1050px;
+    margin:auto;
+    display:flex;
+    gap:20px;
+}
+
+#drawCanvas{
+    background:#eee;
+    border:4px solid #555;
+    width:min(700px,65vw);
+    height:auto;
+    cursor:crosshair;
+}
+
+.drawTools{
+    width:280px;
+    background:#242424;
+    border-radius:9px;
+    padding:15px;
+}
+
+.drawTools input{
+    width:100%;
+}
+
+.colorBox{
+    width:50px;
+    height:40px;
+    padding:2px;
+}
+
+/* REPORT */
+
+#report{
+    background:#151515;
+}
+
+.reportBox{
+    max-width:850px;
+    margin:auto;
+    background:#242424;
+    padding:25px;
+    border-radius:10px;
+}
+
+.checklist{
+    background:#111;
+    padding:15px;
+    border-radius:7px;
+    margin-bottom:20px;
+}
+
+.score{
+    text-align:center;
+    background:#101010;
+    padding:20px;
+    margin-top:20px;
+    border-radius:8px;
+}
+
+#finalScore{
+    font-size:42px;
+    color:#75df7e;
+    font-weight:bold;
+}
+
+#reward{
+    color:#ffe16b;
+    font-size:24px;
+}
+
+/* PHOTO */
+
+#photoFlash{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:white;
+    z-index:100;
+}
+
+/* MOBILE */
+
+@media(max-width:800px){
+
+    .drawingLayout{
+        flex-direction:column;
+    }
+
+    #drawCanvas{
+        width:100%;
+    }
+
+    .drawTools{
+        width:100%;
+    }
+
+    #house{
+        height:55vh;
+    }
+
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <b>🏚️ HOUSE INVESTIGATOR</b>
+
+    <div>
+        💰 <span id="money">$0</span>
+    </div>
+
+</header>
+
+
+<!-- =========================
+     EXPLORATION
+========================= -->
+
+<div id="explore" class="screen">
+
+    <h1>🏚️ THE BLACKWOOD HOUSE</h1>
+
+    <p>
+        Investigate the abandoned house.
+        Find evidence and figure out what happened.
+    </p>
+
+    <div id="house">
+
+        <div class="window"></div>
+
+        <div class="door">
+            <div class="doorKnob"></div>
+        </div>
+
+        <div class="table"></div>
+
+
+        <!-- CLUES -->
+
+        <div
+            id="clue1"
+            class="clue"
+            onclick="discover(0)"
+        >
+            🩸
+        </div>
+
+
+        <div
+            id="clue2"
+            class="clue"
+            onclick="discover(1)"
+        >
+            📻
+        </div>
+
+
+        <div
+            id="clue3"
+            class="clue"
+            onclick="discover(2)"
+        >
+            👣
+        </div>
+
+
+        <div
+            id="clue4"
+            class="clue"
+            onclick="discover(3)"
+        >
+            🖼️
+        </div>
+
+
+        <div
+            id="clue5"
+            class="clue"
+            onclick="discover(4)"
+        >
+            🔑
+        </div>
+
+    </div>
+
+
+    <div id="exploreControls">
+
+        <button onclick="takeEvidencePhoto()">
+            📸 PHOTOGRAPH SCENE
+        </button>
+
+        <button onclick="openEvidence()">
+            🔎 EVIDENCE
+        </button>
+
+        <button onclick="openDrawing()">
+            ✏️ DRAWING
+        </button>
+
+        <button onclick="openReport()">
+            📋 WRITE REPORT
+        </button>
+
+        <p id="message"></p>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     EVIDENCE
+========================= -->
+
+<div id="evidence" class="screen">
+
+    <h1>🔎 EVIDENCE BOARD</h1>
+
+    <button onclick="backToExplore()">
+        ← BACK TO HOUSE
+    </button>
+
+    <div
+        id="evidenceGrid"
+        class="evidenceGrid">
+    </div>
+
+</div>
+
+
+<!-- =========================
+     DRAWING
+========================= -->
+
+<div id="drawing" class="screen">
+
+    <h1>✏️ EVIDENCE SKETCH</h1>
+
+    <div class="drawingLayout">
+
+        <canvas
+            id="drawCanvas"
+            width="800"
+            height="500">
+        </canvas>
+
+
+        <div class="drawTools">
+
+            <h2>Drawing Tools</h2>
+
+            <label>
+                ✏️ Brush Size
+            </label>
+
+            <input
+                id="brushSize"
+                type="range"
+                min="1"
+                max="40"
+                value="5"
+            >
+
+
+            <br><br>
+
+
+            <label>
+                🎨 Color
+            </label>
+
+            <br>
+
+            <input
+                id="brushColor"
+                class="colorBox"
+                type="color"
+                value="#111111"
+            >
+
+
+            <br><br>
+
+
+            <button onclick="setTool('pencil')">
+                ✏️ PENCIL
+            </button>
+
+            <button onclick="setTool('eraser')">
+                🧽 ERASER
+            </button>
+
+            <button onclick="clearDrawing()">
+                🗑️ CLEAR
+            </button>
+
+            <button onclick="saveDrawing()">
+                💾 SAVE SKETCH
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     REPORT
+========================= -->
+
+<div id="report" class="screen">
+
+    <h1>📋 INVESTIGATION REPORT</h1>
+
+    <div class="reportBox">
+
+        <h2>What happened at Blackwood House?</h2>
+
+
+        <div class="checklist">
+
+            <h3>Evidence Collected</h3>
+
+            <div id="reportChecklist"></div>
+
+        </div>
+
+
+        <label>
+            Your theory:
+        </label>
+
+        <br><br>
+
+        <textarea
+            id="theory"
+            placeholder="Write your explanation of what happened here..."
+        ></textarea>
+
+
+        <br><br>
+
+
+        <button onclick="submitReport()">
+            📤 SUBMIT INVESTIGATION
+        </button>
+
+
+        <div class="score">
+
+            <div id="finalScore">
+                --
+            </div>
+
+            <div id="reward">
+                Complete the investigation!
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div id="photoFlash"></div>
+
+
+<script>
+
+/* =========================
+   GAME DATA
+========================= */
+
+var money = 0;
+
+var evidence = [];
+
+var photos = [];
+
+var drawingSaved = false;
+
+var reportSubmitted = false;
+
+
+var clues = [
+
+    {
+        name:"Strange Stain",
+        emoji:"🩸",
+        description:
+            "A strange stain was found near the entrance.",
+        value:30
+    },
+
+    {
+        name:"Broken Radio",
+        emoji:"📻",
+        description:
+            "The radio turns on by itself and plays static.",
+        value:50
+    },
+
+    {
+        name:"Unknown Footprints",
+        emoji:"👣",
+        description:
+            "Large footprints lead from the hallway into the basement.",
+        value:80
+    },
+
+    {
+        name:"Distorted Portrait",
+        emoji:"🖼️",
+        description:
+            "The eyes in this portrait appear to have been scratched out.",
+        value:65
+    },
+
+    {
+        name:"Old Key",
+        emoji:"🔑",
+        description:
+            "An old key was discovered underneath the table.",
+        value:40
+    }
+
+];
+
+
+/* =========================
+   SCREEN SYSTEM
+========================= */
+
+function showScreen(id){
+
+    var screens =
+        document.querySelectorAll(".screen");
+
+    for(
+        var i=0;
+        i<screens.length;
+        i++
+    ){
+
+        screens[i].style.display="none";
+
+    }
+
+
+    document.getElementById(id)
+        .style.display="block";
+
+}
+
+
+function backToExplore(){
+
+    showScreen("explore");
+
+}
+
+
+/* =========================
+   DISCOVER CLUE
+========================= */
+
+function discover(index){
+
+    var clue = clues[index];
+
+
+    var already =
+        evidence.some(
+            function(item){
+                return item.name === clue.name;
+            }
+        );
+
+
+    if(already){
+
+        document.getElementById(
+            "message"
+        ).textContent =
+            "You already collected this evidence.";
+
+        return;
+
+    }
+
+
+    evidence.push(clue);
+
+
+    document.getElementById(
+        "message"
+    ).textContent =
+        "🔎 EVIDENCE FOUND: "+
+        clue.name;
+
+
+    updateMoney();
+
+}
+
+
+/* =========================
+   TAKE EVIDENCE PHOTO
+========================= */
+
+function takeEvidencePhoto(){
+
+    var flash =
+        document.getElementById(
+            "photoFlash"
+        );
+
+    flash.style.display="block";
+
+
+    setTimeout(
+        function(){
+
+            flash.style.display="none";
+
+        },
+        120
+    );
+
+
+    var randomClue =
+        clues[
+            Math.floor(
+                Math.random() *
+                clues.length
+            )
+        ];
+
+
+    photos.push({
+
+        name:
+            randomClue.name,
+
+        emoji:
+            randomClue.emoji,
+
+        description:
+            randomClue.description
+
+    });
+
+
+    document.getElementById(
+        "message"
+    ).textContent =
+        "📸 Evidence photograph taken of "+
+        randomClue.name+"!";
+
+}
+
+
+/* =========================
+   EVIDENCE BOARD
+========================= */
+
+function openEvidence(){
+
+    showScreen("evidence");
+
+    renderEvidence();
+
+}
+
+
+function renderEvidence(){
+
+    var grid =
+        document.getElementById(
+            "evidenceGrid"
+        );
+
+    grid.innerHTML="";
+
+
+    if(
+        evidence.length === 0 &&
+        photos.length === 0
+    ){
+
+        grid.innerHTML =
+            "<h2>No evidence yet.</h2>";
+
+        return;
+
+    }
+
+
+    /* Evidence cards */
+
+    evidence.forEach(
+        function(item){
+
+            var card =
+                document.createElement(
+                    "div"
+                );
+
+            card.className =
+                "evidenceCard";
+
+
+            card.innerHTML =
+
+                "<div class='evidencePicture'>"+
+                item.emoji+
+                "</div>"+
+
+                "<h2>"+
+                item.name+
+                "</h2>"+
+
+                "<p>"+
+                item.description+
+                "</p>"+
+
+                "<b>Evidence value: $"+
+                item.value+
+                "</b>";
+
+
+            grid.appendChild(card);
+
+        }
+    );
+
+
+    /* Photo cards */
+
+    photos.forEach(
+        function(photo){
+
+            var card =
+                document.createElement(
+                    "div"
+                );
+
+            card.className =
+                "evidenceCard";
+
+
+            card.innerHTML =
+
+                "<div class='evidencePicture'>"+
+                photo.emoji+
+                "</div>"+
+
+                "<h2>📸 PHOTO</h2>"+
+
+                "<p>"+
+                photo.name+
+                "</p>"+
+
+                "<p>"+
+                photo.description+
+                "</p>";
+
+
+            grid.appendChild(card);
+
+        }
+    );
+
+
+}
+
+
+/* =========================
+   DRAWING SYSTEM
+========================= */
+
+var canvas =
+    document.getElementById(
+        "drawCanvas"
+    );
+
+var ctx =
+    canvas.getContext("2d");
+
+var drawing=false;
+
+var tool="pencil";
+
+
+ctx.fillStyle="#eeeeee";
+
+ctx.fillRect(
+    0,
+    0,
+    canvas.width,
+    canvas.height
+);
+
+
+function setTool(newTool){
+
+    tool=newTool;
+
+}
+
+
+function getPosition(event){
+
+    var rect =
+        canvas.getBoundingClientRect();
+
+
+    return {
+
+        x:
+            (event.clientX -
+            rect.left) *
+            canvas.width /
+            rect.width,
+
+        y:
+            (event.clientY -
+            rect.top) *
+            canvas.height /
+            rect.height
+
+    };
+
+}
+
+
+canvas.addEventListener(
+    "pointerdown",
+    function(event){
+
+        drawing=true;
+
+        var pos =
+            getPosition(event);
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            pos.x,
+            pos.y
+        );
+
+    }
+);
+
+
+canvas.addEventListener(
+    "pointermove",
+    function(event){
+
+        if(!drawing)
+            return;
+
+
+        var pos =
+            getPosition(event);
+
+
+        ctx.lineWidth =
+            document.getElementById(
+                "brushSize"
+            ).value;
+
+
+        ctx.lineCap="round";
+
+
+        if(tool==="eraser"){
+
+            ctx.strokeStyle="#eeeeee";
+
+        }else{
+
+            ctx.strokeStyle =
+                document.getElementById(
+                    "brushColor"
+                ).value;
+
+        }
+
+
+        ctx.lineTo(
+            pos.x,
+            pos.y
+        );
+
+        ctx.stroke();
+
+    }
+);
+
+
+canvas.addEventListener(
+    "pointerup",
+    function(){
+
+        drawing=false;
+
+    }
+);
+
+
+canvas.addEventListener(
+    "pointerleave",
+    function(){
+
+        drawing=false;
+
+    }
+);
+
+
+function clearDrawing(){
+
+    ctx.fillStyle="#eeeeee";
+
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+}
+
+
+function saveDrawing(){
+
+    drawingSaved=true;
+
+    alert(
+        "✏️ SKETCH SAVED!\n\n"+
+        "Your drawing has been added "+
+        "to the investigation."
+    );
+
+}
+
+
+/* =========================
+   DRAWING SCREEN
+========================= */
+
+function openDrawing(){
+
+    showScreen("drawing");
+
+}
+
+
+/* =========================
+   REPORT
+========================= */
+
+function openReport(){
+
+    showScreen("report");
+
+    renderChecklist();
+
+}
+
+
+function renderChecklist(){
+
+    var list =
+        document.getElementById(
+            "reportChecklist"
+        );
+
+    list.innerHTML="";
+
+
+    clues.forEach(
+        function(clue){
+
+            var found =
+                evidence.some(
+                    function(item){
+
+                        return item.name ===
+                            clue.name;
+
+                    }
+                );
+
+
+            var row =
+                document.createElement(
+                    "p"
+                );
+
+
+            row.innerHTML =
+                found
+                ? "✅ "+clue.name
+                : "❌ "+clue.name;
+
+
+            list.appendChild(row);
+
+        }
+    );
+
+
+    if(photos.length>0){
+
+        list.innerHTML +=
+            "<p>📸 "+
+            photos.length+
+            " evidence photograph(s)</p>";
+
+    }
+
+
+    if(drawingSaved){
+
+        list.innerHTML +=
+            "<p>✏️ Evidence sketch completed</p>";
+
+    }
+
+}
+
+
+/* =========================
+   SUBMIT REPORT
+========================= */
+
+function submitReport(){
+
+    var score=0;
+
+
+    /* Evidence */
+
+    score +=
+        evidence.length * 12;
+
+
+    /* Photos */
+
+    score +=
+        Math.min(
+            photos.length * 5,
+            15
+        );
+
+
+    /* Drawing */
+
+    if(drawingSaved){
+
+        score += 15;
+
+    }
+
+
+    /* Theory */
+
+    var theory =
+        document.getElementById(
+            "theory"
+        ).value.trim();
+
+
+    if(theory.length >= 50){
+
+        score += 15;
+
+    }else if(theory.length >= 20){
+
+        score += 8;
+
+    }
+
+
+    score =
+        Math.min(
+            100,
+            score
+        );
+
+
+    var reward =
+        score * 4;
+
+
+    money += reward;
+
+
+    updateMoney();
+
+
+    reportSubmitted=true;
+
+
+    document.getElementById(
+        "finalScore"
+    ).textContent =
+        score+"/100";
+
+
+    document.getElementById(
+        "reward"
+    ).textContent =
+        "💰 Investigation reward: $"+
+        reward;
+
+
+}
+
+
+/* =========================
+   MONEY
+========================= */
+
+function updateMoney(){
+
+    document.getElementById(
+        "money"
+    ).textContent =
+        "$"+money;
+
+}
+
+
+/* =========================
+   START
+========================= */
+
+updateMoney();
+
+</script>
+
+</body>
+</html>
